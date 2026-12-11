@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Key, Lock, Message, Right } from '@element-plus/icons-vue'
+import { Back, Key, Lock, Message, Right } from '@element-plus/icons-vue'
 import { resetPassword, sendCode as sendEmailCode } from '@/api/auth'
 import { useCodeCooldown } from '@/composables/useCodeCooldown'
 
@@ -58,7 +58,7 @@ async function handleSendCode() {
 async function submit() {
   if (submitting.value) return
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid || submitting.value) return
 
   submitting.value = true
   try {
@@ -85,15 +85,26 @@ async function submit() {
     label-position="top"
     hide-required-asterisk
     size="large"
-    @submit.prevent
-    @keyup.enter="submit"
+    @submit.prevent="submit"
   >
     <el-form-item label="邮箱" prop="email">
-      <el-input v-model="form.email" placeholder="注册时填写的邮箱" :prefix-icon="Message" />
+      <el-input
+        v-model="form.email"
+        placeholder="注册时填写的邮箱"
+        autocomplete="email"
+        inputmode="email"
+        :prefix-icon="Message"
+      />
     </el-form-item>
     <el-form-item label="验证码" prop="code">
       <div class="code-row">
-        <el-input v-model="form.code" placeholder="6 位数字" :prefix-icon="Key" />
+        <el-input
+          v-model="form.code"
+          placeholder="6 位数字"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          :prefix-icon="Key"
+        />
         <el-button
           class="code-btn"
           :disabled="running"
@@ -109,6 +120,7 @@ async function submit() {
         v-model="form.password"
         type="password"
         placeholder="设置新密码"
+        autocomplete="new-password"
         show-password
         :prefix-icon="Lock"
       />
@@ -118,6 +130,7 @@ async function submit() {
         v-model="form.confirm"
         type="password"
         placeholder="再输入一次"
+        autocomplete="new-password"
         show-password
         :prefix-icon="Lock"
       />
@@ -127,24 +140,24 @@ async function submit() {
       class="submit-btn"
       size="large"
       :loading="submitting"
-      native-type="button"
-      @click="submit"
-      >重置密码</el-button
+      native-type="submit"
     >
-    <!-- 与登录/注册同一套「提交按钮 → 或 → 切换」结构，三页底部节奏一致 -->
-    <div class="or" aria-hidden="true"><span>或</span></div>
-    <button type="button" class="mode-switch" @click="emit('go-login')">
-      <span>返回登录</span>
-      <el-icon><Right /></el-icon>
-    </button>
+      <span>重置密码</span>
+      <el-icon class="submit-arrow" aria-hidden="true"><Right /></el-icon>
+    </el-button>
+    <p class="auth-return">
+      <button type="button" @click="emit('go-login')">
+        <el-icon aria-hidden="true"><Back /></el-icon>
+        返回登录
+      </button>
+    </p>
   </el-form>
 </template>
 
 <style scoped>
-/* 字段与按钮排版统一在 LoginView 的 .side__form :deep(...) 里 */
 .code-row {
   display: flex;
-  gap: var(--tb-size-3);
+  gap: 8px;
   width: 100%;
 }
 
@@ -160,52 +173,38 @@ async function submit() {
 
 .submit-btn {
   width: 100%;
-  margin-top: var(--tb-size-2);
 }
 
-/* 「或」分隔与切换按钮沿用 LoginForm 的结构件，三页底部观感一致 */
-.or {
-  display: flex;
-  align-items: center;
-  gap: var(--tb-size-3);
-  margin: var(--tb-size-4) 0 var(--tb-size-2);
-  color: var(--tb-text-tertiary);
-  font-size: var(--tb-text-2xs);
+.submit-arrow {
+  margin-inline-start: 9px;
+  font-size: 17px;
 }
 
-.or::before,
-.or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background-color: var(--tb-border);
+.auth-return {
+  text-align: center;
+  margin: 20px 0 0;
 }
 
-.mode-switch {
+.auth-return button {
   display: inline-flex;
   align-items: center;
-  gap: var(--tb-size-1);
-  padding: var(--tb-size-1) 0;
+  gap: 6px;
+  padding: 6px 0;
   border: 0;
   background: none;
-  color: var(--tb-text-secondary);
+  color: var(--auth-accent);
   font-family: inherit;
-  font-size: var(--tb-text-sm);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: color var(--tb-motion-dur) var(--tb-motion-ease);
 }
 
-.mode-switch:hover {
-  color: var(--tb-primary-text);
+.auth-return button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.mode-switch:focus-visible {
-  outline: 2px solid var(--tb-primary);
-  outline-offset: 3px;
-  border-radius: var(--tb-radius-xs);
-}
-
-@media (max-width: 768px) {
+@media (max-width: 340px) {
   .code-row {
     flex-wrap: wrap;
   }
@@ -216,9 +215,4 @@ async function submit() {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mode-switch {
-    transition: none;
-  }
-}
 </style>

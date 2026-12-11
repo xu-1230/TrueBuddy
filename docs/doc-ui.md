@@ -59,7 +59,7 @@
 | 主色 | 全站统一为 `--tb-primary` = Ink 墨蓝 `#2b4a80`（暗色 `#3f68ab`）；`views/{doctemplate,homework}/components/SquircleButton.vue` 因内部用 JS `mixHex()` 派生侧壁色，改为传 Ink 定值 `#2b4a80` / `#24406f`（两份副本仍未合并，见 §7） |
 | 主题与明暗切换 | **已全站落地**：`html[data-theme="ink"]` + `html[data-appearance="light\|dark"]` + `html.dark`（EP 暗色包开关）；三个切换入口：`components/NavbarItem.vue`、`views/IndexView.vue` 侧栏页脚、`views/LoginView.vue` 右上角；状态由 `composables/useAppearance.js` 维护（记忆 + 跟随系统 + 多标签同步），首帧防闪由 `index.html` 内联脚本完成 |
 | Element Plus 变量 | `--el-*` 映射到**语义变量**（`--el-bg-color: var(--tb-bg-surface)` 等），因此 EP 表单 / 下拉 / 弹层 / 分页随明暗切换；EP 未覆盖的变量由官方暗色包（`theme-chalk/dark/css-vars.css`）铺底 |
-| 固定色区块（刻意不随主题） | ① PPT 全屏放映台 `views/ppt/screen/ScreenView.vue`、`components/screen/ScreenSlideList.vue` 用 `--tb-neutral-950`；② 登录页品牌展示台 `components/LoginShowcase.vue` **跟随全局明暗**（不再容器级 `color-scheme: dark`）：文字、描边与 `--stage-*` 装饰全部由语义变量派生，亮色下是暖纸上的浅色画板、暗色下是深墨蓝画板，内部代表幻灯片的 `.preview` 仍反切 `color-scheme: light` 恒为纸白（见 §3.3 约定 3）。**底色画在父层 `views/LoginView.vue` 的 `.stage` 上**：亮色为 `--tb-paper-bg` + 9% 主色光晕 + 底部暖调下沉（不再是港湾夜蓝），暗色为 `#1f232d → #12141a`，原因见 §3.2 第 7 条；文档页 `views/guides/DocsView.vue` 的品牌展示台仍用 `light-dark(neutral-900, neutral-950)`；③ 文件类型色块与装饰标签条（`knowledgebase` 的 MD 紫 `#8b5cf6`、`#a78bfa`）保留字面量；④ `components/MarkdownViewer.vue` 的代码高亮色相不变，另建 `--md-hl-*` 双态映射；⑤ **会议的画面舞台** `views/meeting/components/ScreenStage.vue` 用 `--tb-neutral-950`（底）+ `--tb-neutral-400`（占位文字）——与放映台同理：共享出去的是别人的屏幕内容，底色必须固定为暗，否则白底 PPT 在亮色主题下刺眼、暗色主题下又整块发白。作业批改的卡堆舞台**不在**此列：它只靠语义 Token，随全局主题自适应；⑥ **会议模块视觉层**（`views/meeting/styles/meeting.css`）的固定暗场舞台与结束幕，保持共享内容在明暗主题下都落在深色画布上（见 §10） |
+| 固定色区块（刻意不随主题） | ① PPT 全屏放映台 `views/ppt/screen/ScreenView.vue`、`components/screen/ScreenSlideList.vue` 用 `--tb-neutral-950`；② 登录页的教学手册封面固定使用靛蓝与淡黄，插画和功能预览共用底色。表单和页面底色随全站明暗切换（见 §8.6）；文档页 `views/guides/DocsView.vue` 的品牌展示台仍用 `light-dark(neutral-900, neutral-950)`；③ 文件类型色块与装饰标签条（`knowledgebase` 的 MD 紫 `#8b5cf6`、`#a78bfa`）保留字面量；④ `components/MarkdownViewer.vue` 的代码高亮色相不变，另建 `--md-hl-*` 双态映射；⑤ **会议的画面舞台** `views/meeting/components/ScreenStage.vue` 用 `--tb-neutral-950`（底）+ `--tb-neutral-400`（占位文字）——与放映台同理：共享出去的是别人的屏幕内容，底色必须固定为暗，否则白底 PPT 在亮色主题下刺眼、暗色主题下又整块发白。作业批改的卡堆舞台**不在**此列：它只靠语义 Token，随全局主题自适应；⑥ **会议模块视觉层**（`views/meeting/styles/meeting.css`）的固定暗场舞台与结束幕，保持共享内容在明暗主题下都落在深色画布上（见 §10） |
 | PPT 幻灯片内容 | 保持数据驱动、不随 UI 主题变化：`mock/theme.js`（`themeColor #5b9bd5`）、`mock/slides.js`、`hooks/useSlideBackgroundStyle.js`、`utils/**`、`components/element/**`、`components/thumbnail/Thumbnail*`、`styles/prosemirror.css`；仅 UI 外壳（`index.vue` / 放映壳 / 缩略列表 / `ElementOutline.vue`）已 Token 化 |
 | 页面级深浅区块 | 首页 `.section--light` / `.section--dark` 收敛为「交替区块 / 基底区块」两个角色（`--hv-alt` / `--tb-bg-page`）；`homework` 的页面级主题变量别名（`--primary: var(--tb-primary)` 等）已**删除**，页面直接引用 `var(--tb-*)`，原 `--el-color-primary*` 与 `--el-border-radius-base` 覆盖亦已移除；`doctemplate` 仍保留该兼容别名层（见 §7） |
 | `light-dark()` | `assets/theme.css` 全量使用（语义变量、阴影、EP 色阶）；页面级固定深色区与 `MarkdownViewer` 的 `--md-hl-*` 亦使用；`views/TestView.vue` 的手写 `light-dark()` 已收敛为 Token 引用 |
@@ -78,7 +78,7 @@
 | 4 | 新增颜色优先使用 `oklch()`（可感知均匀，便于生成色阶），与既有十六进制混用时可读性优先 |
 | 5 | 禁止在组件内直接修改全局 Element Plus 变量（`--el-*`），需要局部覆盖时在组件根类下限定作用域 |
 | 6 | **`light-dark()` 只能出现在 `<color>` 的位置**，不能包住整条多段值。反例（曾在全站生效）：`--tb-shadow-2: light-dark(0 2px 8px rgba(…), 0 2px 8px rgba(…))` —— 传入的不是颜色，变量替换后 `box-shadow` 在 computed-value 阶段无效并**静默回落为 `none`**，34 个文件、72 处引用同时失去阴影且无任何报错。正确写法把偏移/模糊保持在外、只让 `light-dark()` 决定颜色：`--tb-shadow-2: 0 2px 8px light-dark(rgba(20,30,45,.1), rgba(0,0,0,.5))`；并在 §2.1 的旧内核兜底块里补一组不带 `light-dark()` 的亮色值。同类错误也出现在 `HomeHero.vue` / `ShowcaseCard.vue` 的 `filter: light-dark(brightness(…), brightness(…))`（`filter` 不接受颜色函数，整条声明被丢弃），已改为固定媒体层变量（见 §3.3 约定 6） |
-| 7 | **`light-dark()` 在「使用处」解析，不在「定义处」**：把它写进自定义属性再传进子树时，取哪一支取决于**真正使用它的那一层**的 `color-scheme`。反例（本轮实测踩到）：`.stage { --stage-bottom: light-dark(brand-950, neutral-950) }` 配子层 `.showcase { color-scheme: dark; background: var(--stage-bottom) }`，亮色主题下仍恒取暗支。正确做法二选一：需要随全局明暗分流的底色，直接画在**未被换肤的祖先元素**上（本项目即 `LoginView.vue` 的 `.stage` 画底色、`LoginShowcase.vue` 只负责文字与叠加）；或跨边界传色时只写 `var()` 引用原始色阶——`var()` 在声明处就完成替换，传下去的是定值，不再受下游 `color-scheme` 影响 |
+| 7 | **`light-dark()` 在「使用处」解析，不在「定义处」**：把它写进自定义属性再传进子树时，取哪一支取决于**真正使用它的那一层**的 `color-scheme`。反例（本轮实测踩到）：`.stage { --stage-bottom: light-dark(brand-950, neutral-950) }` 配子层 `.showcase { color-scheme: dark; background: var(--stage-bottom) }`，亮色主题下仍恒取暗支。正确做法二选一：需要随全局明暗分流的底色，直接画在**未被换肤的祖先元素**上；或跨边界传色时只写 `var()` 引用原始色阶——`var()` 在声明处就完成替换，传下去的是定值，不再受下游 `color-scheme` 影响 |
 
 ### 3.3 主题统一（已全站落地）
 
@@ -169,7 +169,7 @@ scrollTo(document.getElementById("hero"), { duration: 1.4 });
 
 要求：
 
-1. 动效只作用于展示型页面；**业务页面（表单、表格、画布）不加入场动效**。唯一例外是认证入口页 `views/LoginView.vue`：允许一次 `opacity + 10px` 位移、时长 `--tb-dur-4` 的淡入（不做滚动编排、不遮挡首屏可读性、`prefers-reduced-motion` 下整体关闭）；表单三态之间的切换属于**用户触发的过渡**，不算入场动效，故用 `--tb-dur-2/3` 的淡入淡出。**会议入口屏**（控制台空态/缺凭据/恢复中、学生入会大厅）与结束幕同样允许一次同量级的 reveal；会议中的界面不做页面入场，只做状态/操作触发与可关闭的环境动效（见 §10.4）。
+1. 动效只作用于展示型页面；**业务页面（表单、表格、画布）不加入场动效**。认证入口页 `views/LoginView.vue`：允许一次 `opacity + 10px` 位移、时长 `--tb-dur-4` 的淡入（不做滚动编排、不遮挡首屏可读性、`prefers-reduced-motion` 下整体关闭）；当前三态表单直接切换。**会议入口屏**（控制台空态/缺凭据/恢复中、学生入会大厅）与结束幕同样允许一次同量级的 reveal；会议中的界面不做页面入场，只做状态/操作触发与可关闭的环境动效（见 §10.4）。
 2. 必须在组件卸载时清理：`ScrollTrigger.getAll().forEach((t) => t.kill())`；GSAP timeline 亦需 `kill()`。
 3. 尊重无障碍：动效不得阻塞首屏内容可读性，滚动触发以「进入视口」为起点。
 4. PPT 模块的动画体系独立：使用 `views/ppt/configs/animation.js` 定义的动画名与 `animate__` 前缀，时长通过 CSS 变量 `--animate-duration` 控制，与页面级 GSAP 动效**互不混用**。
@@ -201,7 +201,7 @@ scrollTo(document.getElementById("hero"), { duration: 1.4 });
 | 4 | `views/doctemplate/DocTemplateView.vue` 根类 | 保留 `--primary / --primary-dark / --primary-soft / --primary-soft-2 / --accent*` 兼容别名（取值已全部指向 Token） | 机械替换为 `var(--tb-*)` 后删除别名层，使「组件只引用语义变量」彻底成立（见 §3.3 约定 5）；`views/homework/HomeworkGradingView.vue` 已于本轮完成，可作参照 |
 | 5 | `views/TestView.vue` | 手写 `light-dark()` 已收敛为 `var(--tb-bg-raised)` | 已完成；后续作为新页面的对照参考 |
 | 6 | `views/{doctemplate,homework}/components/SquircleButton.vue` | 两份**逐字重复**（285 行）；色值已改为 Ink 定值（`#2b4a80` / `#24406f`），但内部 `mixHex()` 无法接收 `var()` | 抽到 `src/components/` 合并为一份，并改为读取 `getComputedStyle` 解析后的 Token 值，使其随主题换肤 |
-| 7 | `views/LoginView.vue` | **已完成**（2026-10-09 登录页视觉重构）：模板里的行内 `style` 全部收敛为 `scoped` 类，唯一保留的动态值是展示台环境光坐标（`--gx/--gy`，由 `LoginShowcase.vue` 直接写在元素上，不进响应式） | §1「内联样式禁止用于常规布局，仅限动态计算值」 |
+| 7 | `views/LoginView.vue` | 认证表单与教学手册封面的布局、主题和交互状态均使用 scoped 类 | §1「内联样式禁止用于常规布局，仅限动态计算值」 |
 | 8 | `views/workflow2/node/**`、`views/homework/components/FolderUploader.vue`、`views/ppt/index.vue` 等 | 仍有 `border-radius: 0` 的方正硬值，与既有圆角语言并用 | 若要统一圆角语言，改为 `var(--tb-radius-xs)`；圆角与描边的边界按 §3.3 的形态参数执行（组件轮廓用 `--tb-border-width`，分隔线恒 1px） |
 | 9 | 全站 **56 处** `z-index: <裸数字>`（含 EP 浮层避让值） | 样张 `ui.html` 里的 `--tb-z-rail`(30) / `--tb-z-toast`(90) 与 `--tb-control-radius` **在 `theme.css` 中尚未实现**，本文也没有层级表 | 先在 `theme.css` 落一层 `--tb-z-*` 刻度（含与 EP 弹层默认 2000+ 的避让关系），再逐步替换裸数字 |
 | 10 | `assets/theme.css` 头部注释引用「doc-ui.md §3.3 / §3.4」，`ui.html` 使用 `--tb-z-*` 等尚未实现的变量 | 样张与代码的能力差集需显式标注，小节编号与注释保持一致 | 按 [doc-conventions.md](./doc-conventions.md) 的同步流程处理：样张先行、代码落地后回填本文 |
@@ -223,6 +223,8 @@ scrollTo(document.getElementById("hero"), { duration: 1.4 });
 
 ### 8.2 文件依赖
 
+当前导航首页由 `views/guides/HomeView.vue` 渲染，可通过 `/guides` 预览。此前三种单屏方案的范围与验收项见[导航页单屏设计规格](./specs/2026-12-04-guides导航页单屏设计.md)。
+
 | 文件 | 职责 |
 | --- | --- |
 | `views/guides/{HomeView,DocsView}.vue`、`guides/components/HeroParticles.vue` | 页面本体与封面粒子（Canvas 2D 宿主） |
@@ -234,7 +236,9 @@ scrollTo(document.getElementById("hero"), { duration: 1.4 });
 
 ### 8.3 首页滚动动效契约
 
-每个 `[data-section]` 建一条与滚动进度绑定的时间线（`scrub: 1`；`MID = 1.6`：`0 → MID` 进场、`MID → 2×MID` 退场，退场幅度按层级递增）。`data-*` 属性契约（新增元素按此标注，脚本无需改选择器）：`data-reveal-word`（逐词标题）、`data-reveal-line`（段落行）、`data-reveal-item`（列表项）、`data-card`（卡片）、`data-zoom`（面板 / 圆核）、`data-slide-x`（流程步骤）、`data-fade-in`（自带 CSS 自转的元素）、`data-count`（数字随滚动增长）、`data-bar`（柱条）、`data-parallax`（视差，模板暂无对应元素）、`data-drift`（修饰反向退场）。通用页面动效约定见本文 §6.2。
+每个 `[data-section]` 建一条与滚动进度绑定的时间线（`scrub: 1`；`MID = 1.6`：`0 → MID` 进场、`MID → 2×MID` 退场，退场幅度按层级递增）。`data-*` 属性契约（新增元素按此标注，脚本无需改选择器）：`data-reveal-word`（逐词标题）、`data-reveal-line`（段落行）、`data-reveal-item`（列表项）、`data-zoom`（面板 / 圆核）、`data-slide-x`（流程步骤）、`data-fade-in`（自带 CSS 自转的元素）、`data-count`（数字随滚动增长）、`data-bar`（柱条）、`data-parallax`（校样拼贴等装饰层视差）、`data-drift`（修饰反向退场）。通用页面动效约定见本文 §6.2。
+
+「我们相信什么」的三条理念共用一列图注，正文常显。墨蓝底首条配同心圆，其后两条纸色图注分别配交叠圆和叠页。支持 CSS 视图时间线的浏览器在图注进入视口时描绘笔迹；开启减少动效或浏览器缺少支持时直接显示完整线稿。手机上说明文字占满整行。[理念批注改版规格](./specs/2026-12-04-guides理念批注.md)
 
 **清理约定（重要）**：每个 ScrollTrigger 都经 `track()` 登记到页面级 `triggers`，`onBeforeUnmount` **只回收本页登记的实例**；禁止改回 `ScrollTrigger.getAll().forEach((t) => t.kill())` 的全局清空——会把当时挂在页面上的其它组件的 ScrollTrigger（如 `/docs`）一并杀掉。
 
@@ -254,9 +258,16 @@ scrollTo(document.getElementById("hero"), { duration: 1.4 });
 
 1. `DocsView.vue` 模板引用未定义的 `tabs`，`login-tabs` 行渲染为空（控制台有 Vue 告警）；`activeTab` 无消费方。
 2. `<LoginForm />` 未监听 `login-success`，`/docs` 账号登录成功后不跳转。
-3. `LoginView.vue` 登录成功 `router.push('/')`，路由表无 `/` 路由，会落空视图（应改 `/index/home` 或补 `/` 重定向）。
+3. 认证入口登录成功后先清理上一账号的管理端缓存，再按 `resolveLoginDestination` 的结果执行 `router.replace`，支持指定返回地址和权限分流。
 4. 本页与 `views/LoginView.vue` 的登录能力重复：改登录逻辑应优先改 `components/LoginForm.vue`，两页同时生效。
 5. 已落地（2026-11-18）：用户端路由守卫（`meta.requiresAuth`，见 doc-conventions.md §5.3）；Live2D 数字人已接入 `/index/ppt`，设置入口为顶栏最右侧齿轮（「数字人与声音设置」弹窗：形象图片卡片 + 音色列表 + 复刻，见 doc-lecture.md §5.7）。
+
+### 8.6 教师工作台认证入口
+
+- `/login` 与 `/register` 使用 `views/LoginView.vue`。桌面左侧为靛蓝插画封面，右侧为认证表单。宽度不超过 700px 时先排表单，再展示紧凑版封面。
+- `components/LoginShowcase.vue` 显示教案模板、作业批改、课程知识库和演讲与会议的功能预览。可点选或用方向键切换；悬停、键盘焦点进入、切到后台或启用减少动效时暂停自动播放。
+- `LoginForm.vue` 通过 `studio` 属性在认证入口显示登录方式分段按钮。`/docs` 保留原切换入口。注册成功后进入登录成功分流；重置密码成功后回到登录表单，并回填响应中的邮箱。
+- 页面局部 `--auth-*` 负责明暗表单色，复用全站 `useAppearance` 的用户偏好。规格见 [教师助手登录页](./specs/2026-12-05-教师助手登录页.md)。
 
 ---
 

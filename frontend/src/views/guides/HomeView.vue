@@ -95,7 +95,6 @@ function setupAnimations() {
     const words = pick('[data-reveal-word]')
     const lines = pick('[data-reveal-line]')
     const items = pick('[data-reveal-item]')
-    const cards = pick('[data-card]')
     const zooms = pick('[data-zoom]')
     const softFades = pick('[data-fade-in]')
     const fades = pick('[data-fade-out]')
@@ -191,16 +190,6 @@ function setupAnimations() {
       )
     }
 
-    // 卡片：带轻微旋转地错位叠入，比列表更晚、幅度更大
-    if (cards.length) {
-      tl.fromTo(
-        cards,
-        { y: 70, opacity: 0, rotate: (i) => (i % 2 === 0 ? -4 : 4) },
-        { y: 0, opacity: 1, rotate: 0, duration: 1, stagger: 0.14, ease: 'power3.out' },
-        0.3,
-      )
-    }
-
     // 面板 / 核心圆：带倾斜地从下方推入并放正（保留元素自身的静态旋转，如倾斜的纸张）
     zooms.forEach((el, i) => {
       const rotate = Number(el.dataset.rotate) || 0
@@ -259,9 +248,6 @@ function setupAnimations() {
         MID,
       )
     })
-    if (cards.length) {
-      tl.to(cards, { y: -22, opacity: 0.5, duration: OUT, ease: 'power1.in' }, MID)
-    }
     if (softFades.length) {
       tl.to(softFades, { opacity: 0.4, duration: OUT, ease: 'power1.in' }, MID)
     }
@@ -953,45 +939,60 @@ function goTo(idx) {
             </figcaption>
           </figure>
 
-          <!-- 右：三条批注卡，逐级右移的阶梯 -->
+          <!-- 右：与拼贴配套的三幅理念图注 -->
           <div class="vision__cards">
-            <article data-card class="vision__card">
-              <svg class="vision__glyph" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 13.5 L9.5 19 L20 5" />
-              </svg>
+            <article class="vision__card vision__card--lead">
               <div class="vision__card-head">
                 <span class="vision__num">01</span>
                 <span class="vision__tag">KEEP · 保留</span>
               </div>
               <h3>以教师为中心</h3>
               <p>所有工具围绕教师真实工作流构建，而非让教师迁就系统。</p>
-            </article>
-            <article data-card class="vision__card">
-              <svg class="vision__glyph" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 8.5 H17" />
-                <path d="M14 5.5 L17.5 8.5 L14 11.5" />
-                <path d="M21 15.5 H7" />
-                <path d="M10 12.5 L6.5 15.5 L10 18.5" />
+              <svg class="vision__drawing" viewBox="0 0 144 120" aria-hidden="true">
+                <g class="vision__guide">
+                  <path d="M5 60h134M72 5v110" stroke-dasharray="2 4" />
+                  <circle cx="72" cy="60" r="46" stroke-dasharray="1 4" />
+                </g>
+                <circle cx="72" cy="60" r="36" />
+                <circle cx="72" cy="60" r="25" />
+                <circle cx="72" cy="60" r="14" />
+                <circle cx="72" cy="60" r="5" fill="currentColor" />
+                <path class="vision__pen" pathLength="1" d="M23 80C12 70 34 48 66 34s57-17 58-8-17 25-45 35" />
               </svg>
+            </article>
+            <article class="vision__card">
               <div class="vision__card-head">
                 <span class="vision__num">02</span>
                 <span class="vision__tag">CO-EDIT · 协作</span>
               </div>
               <h3>AI 是协作而非替代</h3>
               <p>人工智能负责检索、草拟与校验，决策与温度始终留给教师。</p>
-            </article>
-            <article data-card class="vision__card">
-              <svg class="vision__glyph" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3 V14" />
-                <path d="M7.5 10 L12 14.5 L16.5 10" />
-                <path d="M4 19.5 H20" />
+              <svg class="vision__drawing" viewBox="0 0 144 120" aria-hidden="true">
+                <defs>
+                  <pattern id="vision-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                    <path d="M0 0v4" stroke="currentColor" stroke-width="2" />
+                  </pattern>
+                </defs>
+                <path class="vision__guide" d="M4 60h136M53 15v90M91 15v90" stroke-dasharray="2 4" />
+                <circle cx="53" cy="60" r="34" />
+                <circle cx="91" cy="60" r="34" />
+                <path d="M72 31.8a34 34 0 0 1 0 56.4 34 34 0 0 1 0-56.4Z" fill="url(#vision-hatch)" stroke="none" />
+                <path class="vision__pen" pathLength="1" d="M79 88q15 9 37 2m-8-4 10 4-8 6" />
               </svg>
+            </article>
+            <article class="vision__card">
               <div class="vision__card-head">
                 <span class="vision__num">03</span>
                 <span class="vision__tag">FILE · 归档</span>
               </div>
               <h3>知识应当沉淀</h3>
               <p>每一份教案、每一次批改，都应沉淀为可复用、可检索的资产。</p>
+              <svg class="vision__drawing" viewBox="0 0 144 120" aria-hidden="true">
+                <path class="vision__guide" d="M20 44v40m52-76v103m52-67v40" stroke-dasharray="2 4" />
+                <path d="m20 72 52 24 52-24M20 61l52 24 52-24M20 50l52 24 52-24" />
+                <path d="m20 39 52-23 52 23-52 24Z" fill="url(#vision-hatch)" />
+                <path class="vision__pen" pathLength="1" d="M33 85c13 7 29 15 39 18l31-14" />
+              </svg>
             </article>
           </div>
         </div>
@@ -1758,6 +1759,10 @@ main {
 }
 
 /* ===== 02 Vision · 校样拼贴 + 批注卡 ===== */
+#vision {
+  /* 保留章节边缘裁切，让图注的视图时间线跟随页面滚动。 */
+  overflow: clip;
+}
 .vision__grid {
   display: grid;
   grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
@@ -1830,73 +1835,115 @@ main {
   font-weight: 700;
 }
 
-/* 右：三条批注卡，逐级右移成阶梯 */
+/* 三条共用一根版心轴线；右侧线稿取自印刷校样的套印与剖面图。 */
 .vision__cards {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tb-size-5);
+  display: grid;
+  align-self: center;
+  border-bottom: 2px solid var(--tb-primary-text);
 }
 .vision__card {
+  --drawing-ink: var(--tb-primary-text);
+  --pen-ink: var(--tb-accent);
   position: relative;
-  padding: 2rem var(--tb-size-6) 2rem 4.8rem;
-  border-radius: var(--tb-radius-lg);
-  background: var(--hv-alt-surface);
-  border: 1px solid var(--tb-border);
-  box-shadow: var(--tb-shadow-1);
-  transition:
-    transform var(--tb-dur-3) var(--tb-ease-out),
-    box-shadow var(--tb-dur-3) var(--tb-ease-out);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 10vw, 148px);
+  grid-template-areas:
+    'label drawing'
+    'title drawing'
+    'copy  drawing';
+  column-gap: clamp(12px, 2vw, 32px);
+  align-content: center;
+  min-height: clamp(158px, 13.6vw, 200px);
+  padding: clamp(20px, 2.2vw, 34px);
+  color: var(--tb-text-primary);
+  background: color-mix(in oklab, var(--tb-bg-surface) 56%, var(--tb-paper-bg));
 }
-.vision__card:nth-child(2) {
-  margin-left: clamp(0px, 4vw, 44px);
+.vision__card + .vision__card {
+  border-top: 1px solid var(--tb-border-strong);
 }
-.vision__card:nth-child(3) {
-  margin-left: clamp(0px, 9vw, 96px);
-}
-.vision__card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--tb-shadow-3);
-}
-/* 卡左缘的红笔批注符：保留 / 协作 / 归档 */
-.vision__glyph {
-  position: absolute;
-  left: var(--tb-size-5);
-  top: 2.15rem;
-  width: 26px;
-  height: 26px;
-  stroke: var(--tb-primary);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
+.vision__card--lead {
+  --drawing-ink: var(--tb-on-primary);
+  --pen-ink: color-mix(in oklab, var(--tb-accent) 66%, var(--tb-on-primary));
+  color: var(--tb-on-primary);
+  background: color-mix(in oklab, var(--tb-primary) 65%, var(--tb-brand-950));
 }
 .vision__card-head {
+  grid-area: label;
   display: flex;
-  align-items: baseline;
   gap: var(--tb-size-3);
+  align-items: center;
+  color: var(--drawing-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
 }
 .vision__num {
-  font-family: var(--font-mono);
+  border: 1px solid color-mix(in oklab, currentColor 48%, transparent);
+  padding: 3px 5px;
   font-variant-numeric: tabular-nums;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--tb-primary-text);
-  letter-spacing: 0.1em;
 }
 .vision__tag {
-  font-family: var(--font-mono);
-  font-size: var(--tb-text-2xs);
-  letter-spacing: var(--tb-tracking-wide);
-  color: var(--tb-text-tertiary);
+  font-weight: 600;
 }
 .vision__card h3 {
-  margin: var(--tb-size-3) 0 var(--tb-size-2);
-  font-size: 1.4rem;
-  font-weight: 700;
+  grid-area: title;
+  margin: 0.65rem 0 0.45rem;
+  font-family: var(--tb-font-display);
+  font-size: clamp(1.65rem, 2.5vw, 2.4rem);
+  font-weight: var(--tb-weight-display);
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .vision__card p {
+  grid-area: copy;
+  margin: 0;
   color: var(--tb-text-secondary);
-  line-height: var(--tb-leading-normal);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  text-wrap: balance;
+}
+.vision__card--lead p {
+  color: color-mix(in oklab, var(--tb-on-primary) 86%, transparent);
+}
+.vision__drawing {
+  grid-area: drawing;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  color: var(--drawing-ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  background-image: radial-gradient(color-mix(in oklab, currentColor 22%, transparent) 0.7px, transparent 1px);
+  background-size: 8px 8px;
+}
+.vision__guide {
+  opacity: 0.45;
+}
+.vision__pen {
+  stroke: var(--pen-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes vision-ink {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vision__card {
+      view-timeline-name: --vision-note;
+    }
+    .vision__pen {
+      stroke-dasharray: 1;
+      animation: vision-ink 1s linear both;
+      animation-timeline: --vision-note;
+      animation-range: entry 0% entry 100%;
+    }
+  }
 }
 
 /* 画芯内视差层：相框裁切不动，画随滚动游走 */
@@ -3628,7 +3675,7 @@ main {
   .docgen__para--wide {
     display: none;
   }
-  /* 宣言区：单栏，拼贴提到批注卡前面，阶梯取消 */
+  /* 宣言区：单栏，先读校样，再读图注。 */
   .vision__grid {
     grid-template-columns: 1fr;
     gap: var(--tb-size-6);
@@ -3638,10 +3685,6 @@ main {
     max-width: 520px;
     margin-inline: auto;
     width: 100%;
-  }
-  .vision__card:nth-child(2),
-  .vision__card:nth-child(3) {
-    margin-left: 0;
   }
   .rail__scroll {
     display: none;
@@ -3771,6 +3814,23 @@ main {
   }
 }
 
+@media (max-width: 600px) {
+  #vision {
+    padding-inline: var(--tb-size-4);
+  }
+  .vision__card {
+    grid-template-columns: minmax(0, 1fr) clamp(56px, 16vw, 84px);
+    grid-template-areas:
+      'label drawing'
+      'title drawing'
+      'copy  copy';
+    padding: 20px var(--tb-size-4);
+  }
+  .vision__card h3 {
+    font-size: clamp(1.45rem, 6.4vw, 1.85rem);
+  }
+}
+
 /* 小屏手机与横屏矮视口：评价段让位，窗口不超过一屏半 */
 @media (max-width: 480px), (max-height: 560px) {
   .docgen__para--short {
@@ -3792,7 +3852,6 @@ main {
     animation: none;
   }
   .btn,
-  .vision__card,
   .qa__answer,
   .qa__answer .qa__icon,
   .qa__answer .qa__ch,

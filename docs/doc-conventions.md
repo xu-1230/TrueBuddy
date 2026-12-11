@@ -15,6 +15,8 @@
 | `docx-mcp/` | Python MCP 服务（uv 管理），被后端以 stdio 子进程拉起 |
 | `backend/sql/` | 建表 SQL（每表一文件 + 日期命名增量补丁），表结构见 [doc-database.md](./doc-database.md) |
 
+学生会议室的入口为 `frontend/src/views/meeting/MeetingRoomView.vue`。根目录中未参与构建的旧会议副本已在[本地目录清理](./specs/2026-12-11-项目本地冗余目录清理.md)中移除。
+
 命名陷阱：① 前端工作流页面目录叫 `views/workflow2/`，路由仍是 `/index/workflow`；② 后端 workflow 包根是 `org.example.textflow`（全项目唯一例外）；③ `tb-module-test` / `tb-module-test2` 是业务验证模块，**不是测试代码**；④ `src/` 没有 `stores/` 目录（store 一律在各模块内）；⑤ 原 `digital-human-worker/` 已删除，不再存在独立语音进程。
 
 ## 2. 通用编码要求
