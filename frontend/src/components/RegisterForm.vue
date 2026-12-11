@@ -63,7 +63,7 @@ function normalizeCode() {
 async function submit() {
   if (submitting.value) return
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid || submitting.value) return
 
   submitting.value = true
   try {
@@ -95,8 +95,7 @@ async function submit() {
       label-position="top"
       hide-required-asterisk
       size="large"
-      @submit.prevent
-      @keyup.enter="submit"
+      @submit.prevent="submit"
     >
       <!-- 单列布局与登录表单同宽同距：字段间距、input 尺寸全部沿用 LoginView 的统一规则 -->
       <el-form-item label="邮箱" prop="email">
@@ -105,6 +104,7 @@ async function submit() {
           placeholder="name@example.com"
           maxlength="50"
           autocomplete="email"
+          inputmode="email"
           :prefix-icon="Message"
         />
       </el-form-item>
@@ -158,19 +158,16 @@ async function submit() {
         class="submit-btn"
         size="large"
         :loading="submitting"
-        native-type="button"
-        @click="submit"
+        native-type="submit"
       >
         <span>创建账号</span>
-        <el-icon class="submit-btn__icon"><Right /></el-icon>
+        <el-icon class="submit-btn__icon" aria-hidden="true"><Right /></el-icon>
       </el-button>
 
-      <!-- 与登录表单同一套「提交按钮 → 或 → 切换」结构，两页底部节奏保持一致 -->
-      <div class="or" aria-hidden="true"><span>或</span></div>
-      <button type="button" class="mode-switch" @click="emit('go-login')">
-        <span>已经开过账号？直接登录</span>
-        <el-icon><Right /></el-icon>
-      </button>
+      <p class="auth-return">
+        已有账号？
+        <button type="button" @click="emit('go-login')">立即登录</button>
+      </p>
     </el-form>
   </div>
 </template>
@@ -182,7 +179,7 @@ async function submit() {
 
 .code-row {
   display: flex;
-  gap: var(--tb-size-3);
+  gap: 8px;
   width: 100%;
 }
 
@@ -197,68 +194,37 @@ async function submit() {
 }
 
 .submit-btn {
-  display: inline-flex;
-  gap: var(--tb-size-1);
   width: 100%;
-  margin-top: var(--tb-size-1);
 }
 
 .submit-btn__icon {
-  font-size: 14px;
+  margin-inline-start: 9px;
+  font-size: 17px;
 }
 
-/* 「或」分隔与切换按钮沿用 LoginForm 的结构件，保证两页底部观感一致 */
-.or {
+.auth-return {
   display: flex;
   align-items: center;
-  gap: var(--tb-size-3);
-  margin: var(--tb-size-4) 0 var(--tb-size-2);
-  color: var(--tb-text-tertiary);
-  font-size: var(--tb-text-2xs);
+  justify-content: center;
+  gap: 4px;
+  margin: 20px 0 0;
+  color: var(--auth-muted);
+  font-size: 13px;
 }
 
-.or::before,
-.or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background-color: var(--tb-border);
-}
-
-.mode-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tb-size-1);
-  padding: var(--tb-size-1) 0;
+.auth-return button {
+  padding: 6px 0;
   border: 0;
   background: none;
-  color: var(--tb-text-secondary);
-  font-family: inherit;
-  font-size: var(--tb-text-sm);
+  color: var(--auth-accent);
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
-  transition: color var(--tb-motion-dur) var(--tb-motion-ease);
 }
 
-.mode-switch:hover {
-  color: var(--tb-primary-text);
-}
-
-.mode-switch:focus-visible {
-  outline: 2px solid var(--tb-primary);
-  outline-offset: 3px;
-  border-radius: var(--tb-radius-xs);
-}
-
-@media (max-width: 768px) {
-  /* 移动端保持验证码输入与按钮同一行，按钮固定宽度；仅极窄屏才换行 */
-  .register-form .code-row {
-    flex-wrap: nowrap;
-  }
-
-  .register-form .code-btn {
-    flex: 0 0 112px;
-    min-height: var(--tb-control-lg);
-  }
+.auth-return button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 340px) {
@@ -271,9 +237,4 @@ async function submit() {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mode-switch {
-    transition: none;
-  }
-}
 </style>

@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref, useId, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Key, Lock, Message, Right, User } from '@element-plus/icons-vue'
 import { login, loginByCode, sendCode as sendEmailCode } from '@/api/auth'
@@ -8,9 +8,11 @@ import { useCodeCooldown } from '@/composables/useCodeCooldown'
 
 const props = defineProps({
   initialUsername: { type: String, default: '' },
+  studio: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['go-forgot', 'login-success'])
+const formId = useId()
 
 // 登录方式：account（账号密码） / mail（邮箱验证码）
 const mode = ref('account')
@@ -52,7 +54,7 @@ function toggleMode() {
 
 async function submitAccount() {
   const valid = await accountFormRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid || submitting.value) return
   submitting.value = true
   try {
     // 响应拦截器已解包 CommonResult：code !== 0 与网络异常都会 reject，故这里只需处理成功与失败两支
@@ -73,7 +75,7 @@ async function submitAccount() {
 
 async function submitMail() {
   const valid = await mailFormRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid || submitting.value) return
   submitting.value = true
   try {
     const data = await loginByCode(mailForm.email.trim(), mailForm.code.trim())
@@ -120,23 +122,33 @@ async function sendCode() {
 </script>
 
 <template>
-  <div class="login-form">
+  <div class="login-form" :class="{ 'login-form--studio': studio }">
+    <div v-if="studio" class="method-picker" role="group" aria-label="登录方式">
+      <button type="button" :aria-pressed="mode === 'account'" @click="mode = 'account'">
+        <el-icon aria-hidden="true"><User /></el-icon>
+        账号登录
+      </button>
+      <button type="button" :aria-pressed="mode === 'mail'" @click="mode = 'mail'">
+        <el-icon aria-hidden="true"><Message /></el-icon>
+        验证码登录
+      </button>
+    </div>
     <!-- 账号登录 -->
     <el-form
       v-if="mode === 'account'"
+      :id="formId"
       ref="accountFormRef"
       :model="accountForm"
       :rules="accountRules"
       label-position="top"
       hide-required-asterisk
       size="large"
-      @submit.prevent
-      @keyup.enter="submitAccount"
+      @submit.prevent="submit"
     >
-      <el-form-item label="邮箱 / 账号" prop="username">
+      <el-form-item :label="studio ? '邮箱或账号' : '邮箱 / 账号'" prop="username">
         <el-input
           v-model="accountForm.username"
-          placeholder="name@example.com 或 admin"
+          :placeholder="studio ? '请输入邮箱或账号' : 'name@example.com 或 admin'"
           autocomplete="username"
           :prefix-icon="User"
         />
@@ -145,42 +157,52 @@ async function sendCode() {
         <el-input
           v-model="accountForm.password"
           type="password"
-          placeholder="登录密码"
+          :placeholder="studio ? '请输入登录密码' : '登录密码'"
+          autocomplete="current-password"
           show-password
           :prefix-icon="Lock"
         />
       </el-form-item>
       <div class="form-row">
         <el-checkbox v-model="accountForm.remember">记住我</el-checkbox>
-        <a
+        <button
           class="form-link"
-          role="button"
-          tabindex="0"
+          type="button"
           @click="emit('go-forgot')"
-          @keyup.enter="emit('go-forgot')"
-          >忘记密码？</a
-        >
+        >忘记密码？</button>
       </div>
     </el-form>
 
     <!-- 邮箱登录 -->
     <el-form
       v-else
+      :id="formId"
       ref="mailFormRef"
       :model="mailForm"
       :rules="mailRules"
       label-position="top"
       hide-required-asterisk
       size="large"
-      @submit.prevent
-      @keyup.enter="submitMail"
+      @submit.prevent="submit"
     >
       <el-form-item label="邮箱" prop="email">
-        <el-input v-model="mailForm.email" placeholder="name@school.edu" :prefix-icon="Message" />
+        <el-input
+          v-model="mailForm.email"
+          :placeholder="studio ? '请输入注册邮箱' : 'name@school.edu'"
+          autocomplete="email"
+          inputmode="email"
+          :prefix-icon="Message"
+        />
       </el-form-item>
       <el-form-item label="验证码" prop="code">
         <div class="code-row">
-          <el-input v-model="mailForm.code" placeholder="6 位数字" :prefix-icon="Key" />
+          <el-input
+            v-model="mailForm.code"
+            placeholder="6 位数字"
+            autocomplete="one-time-code"
+            inputmode="numeric"
+            :prefix-icon="Key"
+          />
           <el-button
             class="code-btn"
             :disabled="running"
@@ -198,22 +220,97 @@ async function sendCode() {
       class="submit-btn"
       size="large"
       :loading="submitting"
-      native-type="button"
-      @click="submit"
-      >登录</el-button
+      native-type="submit"
+      :form="formId"
     >
+      <span>登录</span>
+      <el-icon v-if="studio" class="submit-arrow" aria-hidden="true"><Right /></el-icon>
+    </el-button>
 
-    <div class="or" aria-hidden="true"><span>或</span></div>
-    <button type="button" class="mode-switch" @click="toggleMode">
-      <span>{{ mode === 'account' ? '改用邮箱验证码登录' : '改用账号密码登录' }}</span>
-      <el-icon><Right /></el-icon>
-    </button>
+    <template v-if="!studio">
+      <div class="or" aria-hidden="true"><span>或</span></div>
+      <button type="button" class="mode-switch" @click="toggleMode">
+        <span>{{ mode === 'account' ? '改用邮箱验证码登录' : '改用账号密码登录' }}</span>
+        <el-icon><Right /></el-icon>
+      </button>
+    </template>
   </div>
 </template>
 
 <style scoped>
-/* 字段标签、输入框与主按钮的排版由 LoginView 的 .side__form :deep(...) 统一定义，
-   本文件只留自己的结构件 */
+.method-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 23px;
+  background: var(--auth-tint);
+  border: 1px solid var(--auth-line);
+  border-radius: 10px;
+}
+
+.method-picker button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 37px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--auth-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.method-picker button[aria-pressed='true'] {
+  background: var(--auth-surface);
+  border-color: var(--auth-line);
+  color: var(--auth-accent);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--auth-ink) 9%, transparent);
+}
+
+.method-picker button:hover,
+.login-form--studio .form-link {
+  color: var(--auth-accent);
+}
+
+.method-picker button:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 1px;
+}
+
+.method-picker .el-icon {
+  font-size: 15px;
+}
+
+.login-form--studio .form-row {
+  margin: -4px 0 13px;
+}
+
+.login-form--studio .el-checkbox {
+  --el-checkbox-checked-bg-color: var(--auth-accent);
+  --el-checkbox-checked-input-border-color: var(--auth-accent);
+  --el-checkbox-input-border-color-hover: var(--auth-accent);
+  --el-checkbox-checked-text-color: var(--auth-muted);
+}
+
+.login-form--studio .form-link {
+  font-size: 13px;
+  padding-block: 5px;
+}
+
+.login-form--studio .code-row {
+  gap: 8px;
+}
+
+.submit-arrow {
+  margin-inline-start: 9px;
+  font-size: 17px;
+}
+
 .form-row {
   display: flex;
   align-items: center;
@@ -223,6 +320,10 @@ async function sendCode() {
 }
 
 .form-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
   color: var(--tb-primary-text);
   font-size: var(--tb-text-sm);
   cursor: pointer;
@@ -307,12 +408,12 @@ async function sendCode() {
 }
 
 @media (max-width: 768px) {
-  .code-row {
+  .login-form:not(.login-form--studio) .code-row {
     /* 窄屏把验证码按钮挤到下一行，保证输入框不被压扁 */
     flex-wrap: wrap;
   }
 
-  .code-btn {
+  .login-form:not(.login-form--studio) .code-btn {
     flex: 1 1 100%;
     min-height: var(--tb-control-lg);
   }
