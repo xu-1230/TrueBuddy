@@ -24,10 +24,7 @@
           <el-icon :size="14"><ArrowRight /></el-icon>
           <span>{{ description }}</span>
         </span>
-        <span v-if="metric !== null && metric !== ''" class="showcase-card__metric">
-          {{ metric }}
-          <small v-if="metricLabel">{{ metricLabel }}</small>
-        </span>
+
       </span>
     </span>
 
@@ -202,27 +199,6 @@ defineEmits(['open'])
   text-overflow: ellipsis;
 }
 
-.showcase-card__metric {
-  flex: none;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-  height: var(--tb-control-sm);
-  padding: 0 var(--tb-size-2);
-  font-size: var(--tb-text-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--tb-text-secondary);
-  background: var(--tb-bg-raised);
-  border: var(--tb-border-width) solid var(--tb-border);
-  border-radius: var(--tb-radius-sm);
-}
-
-.showcase-card__metric small {
-  font-size: var(--tb-text-2xs);
-  font-weight: 400;
-}
-
 .showcase-card__thumb {
   flex: none;
   display: inline-flex;
@@ -261,11 +237,6 @@ defineEmits(['open'])
   backdrop-filter: blur(6px);
 }
 
-.showcase-card.has-media .showcase-card__metric {
-  color: rgb(255 255 255 / 0.9);
-  background: color-mix(in oklab, var(--entry-on-media) 12%, transparent);
-  border-color: color-mix(in oklab, var(--entry-on-media) 26%, transparent);
-}
 
 .showcase-card.has-media .showcase-card__thumb {
   position: relative;
